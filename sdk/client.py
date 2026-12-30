@@ -5,8 +5,8 @@ import subprocess
 import tempfile
 
 def run(binary, payload, command="analyze", timeout=30):
-    if command not in {"analyze", "advanced"}:
-        raise ValueError("command must be analyze or advanced")
+    if command not in {"analyze", "advanced", "model"}:
+        raise ValueError("command must be analyze, advanced or model")
     encoded=json.dumps(payload, ensure_ascii=False).encode("utf-8")
     if len(encoded)>1048576:
         raise ValueError("input exceeds 1 MiB")

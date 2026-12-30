@@ -1,0 +1,36 @@
+{
+  "initial": "draft",
+  "states": [
+    "draft",
+    "signed",
+    "closed"
+  ],
+  "forbidden": [
+    "closed"
+  ],
+  "facts": [
+    {
+      "id": "approval",
+      "value": true
+    }
+  ],
+  "transitions": [
+    {
+      "from": "draft",
+      "to": "signed",
+      "event": "sign",
+      "conditions": []
+    },
+    {
+      "from": "signed",
+      "to": "closed",
+      "event": "close",
+      "conditions": [
+        {
+          "fact": "approval",
+          "expected": true
+        }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 
 Explicit three-valued rules, conflict reporting, multiple scenario execution, checked integer arithmetic.
 
-Every tool now provides local MCP stdio transport using upstream Blood MCP packages, with two available tools: `analyze` and `advanced`.
+The native MCP stdio transport exposes `analyze`, `advanced` and `model`. The model command checks finite-state reachability under supplied facts, emitting explicit forbidden-state witnesses or unknown transitions. Run `./bloodreason model examples/model.json`. This is a bounded explicit-state check, not general theorem proving.
 
 Supply rules, named scenarios with facts, and calculations with add/subtract/multiply/divide in integer units. Division truncates toward zero.
 
@@ -31,7 +31,7 @@ MCP client configuration (set the path to your built binary):
 {"mcpServers": {"bloodreason": {"command": "/absolute/path/bloodreason", "args": ["mcp"]}}}
 ```
 
-Both MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
+All MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
 
 **Scope:** No unrestricted natural-language reasoning, theorem proving or arbitrary recursive expressions; rule assertions are model inputs, not verified facts.
 

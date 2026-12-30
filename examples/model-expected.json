@@ -1,0 +1,1 @@
+{"status":"violated","reachable":["draft","signed","closed"],"forbidden_witnesses":[{"state":"closed","path":["sign","close"]}],"unknown_transitions":[],"diagnostics":[]}

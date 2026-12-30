@@ -11,3 +11,5 @@
 - Failed and unknown fact traces
 - Contradictory eligible conclusions
 - Duplicate fact/rule diagnostics
+
+- Bounded finite-state reachability with witness paths and unknown transitions.

@@ -1,0 +1,90 @@
+namespace bloodreason
+
+@derive(std.Json)
+pub struct Transition {
+    pub from: str
+    pub to: str
+    pub event: str
+    pub conditions: Vec<Condition>
+}
+@derive(std.Json)
+pub struct StateModel {
+    pub initial: str
+    pub states: Vec<str>
+    pub forbidden: Vec<str>
+    pub facts: Vec<Fact>
+    pub transitions: Vec<Transition>
+}
+@derive(std.Json)
+pub struct StateWitness {
+    pub state: str
+    pub path: Vec<str>
+}
+@derive(std.Json)
+pub struct ModelReport {
+    pub status: str
+    pub reachable: Vec<str>
+    pub forbidden_witnesses: Vec<StateWitness>
+    pub unknown_transitions: Vec<str>
+    pub diagnostics: Vec<str>
+}
+pub fn model_check(input: StateModel) -> ModelReport {
+    let diagnostics: Vec<str> = []
+    let reachable: Vec<str> = []
+    let witnesses: Vec<StateWitness> = []
+    let unknown: Vec<str> = []
+    let paths: Vec<StateWitness> = []
+    if input.states.is_empty() || input.states.len() > 256 || input.transitions.len() > 1024 || input.facts.len() > 256 || !input.states.contains(input.initial) {
+        diagnostics.push("invalid or oversized state model")
+    }
+    for state in input.states {
+        let count: u64 = 0
+        for other in input.states { if state == other { count += 1 } }
+        if count != 1 || state.trim().is_empty() { diagnostics.push("ambiguous state: $state") }
+    }
+    for state in input.forbidden {
+        if !input.states.contains(state) { diagnostics.push("unknown forbidden state: $state") }
+    }
+    for t in input.transitions {
+        if !input.states.contains(t.from) || !input.states.contains(t.to) || t.event.trim().is_empty() {
+            diagnostics.push("invalid transition: ${t.event}")
+        }
+    }
+    if !diagnostics.is_empty() { return ModelReport { status: "invalid", reachable, forbidden_witnesses: witnesses, unknown_transitions: unknown, diagnostics } }
+    reachable.push(input.initial.clone())
+    paths.push(StateWitness { state: input.initial.clone(), path: [] })
+    for _pass in 0..input.states.len() {
+        let previous = reachable.len()
+        for t in input.transitions {
+            if reachable.contains(t.from) {
+                let checked = evaluate(Rule { id: t.event.clone(), conditions: t.conditions.clone(), conclusion: t.to.clone(), value: true }, input.facts)
+                if checked.status == "unknown" && !unknown.contains(t.event) { unknown.push(t.event.clone()) }
+                if checked.status == "satisfied" && !reachable.contains(t.to) {
+                    let path: Vec<str> = []
+                    for existing in paths { if existing.state == t.from { path = existing.path.clone() } }
+                    path.push(t.event.clone())
+                    reachable.push(t.to.clone())
+                    paths.push(StateWitness { state: t.to.clone(), path })
+                }
+            }
+        }
+        if reachable.len() == previous { break }
+    }
+    for path in paths {
+        if input.forbidden.contains(path.state) { witnesses.push(StateWitness { state: path.state.clone(), path: path.path.clone() }) }
+    }
+    let status = if !witnesses.is_empty() { "violated" } else if !unknown.is_empty() { "unknown" } else { "no_forbidden_state_reachable" }
+    ModelReport { status, reachable, forbidden_witnesses: witnesses, unknown_transitions: unknown, diagnostics }
+}
+pub fn run_model(text: str) -> str fails { std.json.Bad } {
+    std.json.encode(model_check(std.json.decode<StateModel>(text)?))
+}
+test "reachable forbidden state has witness" {
+    let r = model_check(StateModel { initial: "draft", states: ["draft","signed","closed"], forbidden: ["closed"], facts: [], transitions: [Transition { from: "draft", to: "signed", event: "sign", conditions: [] }, Transition { from: "signed", to: "closed", event: "close", conditions: [] }] })
+    assert r.status == "violated"
+    assert r.forbidden_witnesses[0].path == ["sign","close"]
+}
+test "unknown transition prevents proof" {
+    let r = model_check(StateModel { initial: "draft", states: ["draft","closed"], forbidden: ["closed"], facts: [], transitions: [Transition { from: "draft", to: "closed", event: "close", conditions: [Condition { fact: "approved", expected: true }] }] })
+    assert r.status == "unknown"
+}

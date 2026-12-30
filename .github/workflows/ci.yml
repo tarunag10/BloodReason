@@ -29,3 +29,4 @@ jobs:
       - run: python3 scripts/mcp_smoke.py ./bloodreason
       - run: python3 scripts/sdk_smoke.py ./bloodreason
       - run: node scripts/sdk_smoke.mjs ./bloodreason
+      - run: ./bloodreason model examples/model.json > model-actual.json && diff -u examples/model-expected.json model-actual.json
