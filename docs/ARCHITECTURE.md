@@ -15,3 +15,11 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - Versioned rule sets and decision tables
 - State-machine model checking and scenarios
 - Checked calculations and formal verification integrations
+
+## v0.2 API
+
+- `advanced`: Explicit three-valued rules, conflict reporting, multiple scenario execution, checked integer arithmetic.
+- `mcp`: local stdio; no network server, no tool-side file access, no credentials.
+- `package.lock`: release-pinned Blood library sources.
+
+No unrestricted natural-language reasoning, theorem proving or arbitrary recursive expressions; rule assertions are model inputs, not verified facts.

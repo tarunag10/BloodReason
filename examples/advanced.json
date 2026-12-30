@@ -1,0 +1,44 @@
+{
+  "rules": [
+    {
+      "id": "approval",
+      "conditions": [
+        {
+          "fact": "signed",
+          "expected": true
+        }
+      ],
+      "conclusion": "approved",
+      "value": true
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "signed",
+      "facts": [
+        {
+          "id": "signed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "facts": []
+    }
+  ],
+  "calculations": [
+    {
+      "id": "cap",
+      "operation": "multiply",
+      "lhs": 5000,
+      "rhs": 2
+    },
+    {
+      "id": "invalid",
+      "operation": "divide",
+      "lhs": 1,
+      "rhs": 0
+    }
+  ]
+}

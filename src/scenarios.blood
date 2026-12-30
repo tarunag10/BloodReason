@@ -1,0 +1,69 @@
+namespace bloodreason
+
+@derive(std.Json)
+pub struct Scenario {
+    pub id: str
+    pub facts: Vec<Fact>
+}
+@derive(std.Json)
+pub struct Arithmetic {
+    pub id: str
+    pub operation: str
+    pub lhs: i64
+    pub rhs: i64
+}
+@derive(std.Json)
+pub struct ScenarioInput {
+    pub rules: Vec<Rule>
+    pub scenarios: Vec<Scenario>
+    pub calculations: Vec<Arithmetic>
+}
+@derive(std.Json)
+pub struct Calculation {
+    pub id: str
+    pub value: Option<i64>
+    pub status: str
+}
+@derive(std.Json)
+pub struct ScenarioResult {
+    pub id: str
+    pub report: Report
+}
+@derive(std.Json)
+pub struct ScenarioReport {
+    pub schema_version: u64
+    pub scenarios: Vec<ScenarioResult>
+    pub calculations: Vec<Calculation>
+}
+pub fn calculate(op: Arithmetic) -> Calculation {
+    let value: Option<i64> = match op.operation {
+        "add" => try std.i64.checked_add(op.lhs, op.rhs)
+        "subtract" => try std.i64.checked_sub(op.lhs, op.rhs)
+        "multiply" => try std.i64.checked_mul(op.lhs, op.rhs)
+        "divide" => try std.i64.checked_div(op.lhs, op.rhs)
+        _ => .None
+    }
+    let status = if value.is_some() { "computed" } else { "invalid_or_overflow" }
+    Calculation { id: op.id.clone(), value, status }
+}
+pub fn scenarios(input: ScenarioInput) -> ScenarioReport {
+    let scenarios: Vec<ScenarioResult> = []
+    let calculations: Vec<Calculation> = []
+    for scenario in input.scenarios {
+        scenarios.push(ScenarioResult { id: scenario.id.clone(), report: analyze(Input { facts: scenario.facts.clone(), rules: input.rules.clone() }) })
+    }
+    for op in input.calculations { calculations.push(calculate(op)) }
+    ScenarioReport { schema_version: 1, scenarios, calculations }
+}
+pub fn run_advanced(text: str) -> str fails { std.json.Bad } {
+    let input = std.json.decode<ScenarioInput>(text)?
+    if input.rules.len() > 256 || input.scenarios.len() > 32 || input.calculations.len() > 256 {
+        return r#"{"schema_version":1,"error":"input_limit"}"#
+    }
+    std.json.encode(scenarios(input))
+}
+test "checked arithmetic fails closed" {
+    assert calculate(Arithmetic { id: "x", operation: "divide", lhs: 1, rhs: 0 }).value.is_none()
+    assert calculate(Arithmetic { id: "x", operation: "add", lhs: std.i64.MAX, rhs: 1 }).value.is_none()
+    assert calculate(Arithmetic { id: "x", operation: "multiply", lhs: 4, rhs: 3 }).value == .Some(12)
+}

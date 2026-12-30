@@ -10,6 +10,33 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 - Contradictory eligible conclusions
 - Duplicate fact/rule diagnostics
 
+## Implemented in v0.2.0
+
+Explicit three-valued rules, conflict reporting, multiple scenario execution, checked integer arithmetic.
+
+Every tool now provides local MCP stdio transport using upstream Blood MCP packages, with two available tools: `analyze` and `advanced`.
+
+Supply rules, named scenarios with facts, and calculations with add/subtract/multiply/divide in integer units. Division truncates toward zero.
+
+```sh
+blood pkg fetch
+blood build -o bloodreason
+./bloodreason advanced examples/advanced.json
+./bloodreason mcp
+```
+
+MCP client configuration (set the path to your built binary):
+
+```json
+{"mcpServers": {"bloodreason": {"command": "/absolute/path/bloodreason", "args": ["mcp"]}}}
+```
+
+Both MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
+
+**Scope:** No unrestricted natural-language reasoning, theorem proving or arbitrary recursive expressions; rule assertions are model inputs, not verified facts.
+
+The same binary supports the original v0.1.0 `analyze` input and output unchanged.
+
 ## Quick start
 
 Install Blood 0.0.26 and Clang 16+ using the official upstream instructions. The manifest pins the compiler. Then:
@@ -32,7 +59,7 @@ The command reads a caller-supplied UTF-8 JSON file (maximum 1 MiB; regular file
 
 ## Limitations
 
-This is an early preview, not a production legal decision system. Inputs are explicitly structured records; the tool does not infer legal meaning or extract content from proprietary binary formats. No performance improvement has been claimed or measured. The Blood compiler is pre-alpha; do not use its unaudited cryptography or TLS in production. Use synthetic or authorised local files; do not commit client material.
+This is an early preview, not a production legal decision system. Inputs are explicitly structured records or the documented limited extraction inputs; the tool does not infer legal meaning. No performance improvement has been claimed or measured. The Blood compiler is pre-alpha; do not use its unaudited cryptography or TLS in production. Use synthetic or authorised local files; do not commit client material.
 
 ## Roadmap
 - [ ] Nested Boolean expressions and quantified constraints
