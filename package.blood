@@ -1,0 +1,6 @@
+Package {
+    name: "bloodreason"
+    version: "0.1.0"
+    entry: "bloodreason.main"
+    toolchain: "0.0.26"
+}

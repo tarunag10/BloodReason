@@ -1,0 +1,1 @@
+{"schema_version":1,"diagnostics":[],"results":[{"id":"close","status":"not_satisfied","unknown_facts":[],"failed_facts":["approved"],"conclusion":"ready","value":true},{"id":"review","status":"satisfied","unknown_facts":[],"failed_facts":[],"conclusion":"ready","value":false}],"conflicts":[]}

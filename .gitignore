@@ -1,0 +1,10 @@
+.blood/
+/bloodreason
+/build/
+/dist/
+*.exe
+*.o
+*.obj
+*.pdb
+.env
+*.local.json

@@ -1,0 +1,40 @@
+{
+  "facts": [
+    {
+      "id": "signed",
+      "value": true
+    },
+    {
+      "id": "approved",
+      "value": false
+    }
+  ],
+  "rules": [
+    {
+      "id": "close",
+      "conditions": [
+        {
+          "fact": "signed",
+          "expected": true
+        },
+        {
+          "fact": "approved",
+          "expected": true
+        }
+      ],
+      "conclusion": "ready",
+      "value": true
+    },
+    {
+      "id": "review",
+      "conditions": [
+        {
+          "fact": "approved",
+          "expected": false
+        }
+      ],
+      "conclusion": "ready",
+      "value": false
+    }
+  ]
+}

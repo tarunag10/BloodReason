@@ -1,0 +1,52 @@
+namespace bloodreason
+
+@derive(std.Json)
+pub struct Diagnostic {
+    pub code: str
+    pub subject: str
+    pub detail: str
+}
+
+@derive(std.Json)
+pub struct Fact {
+    pub id: str
+    pub value: bool
+}
+
+@derive(std.Json)
+pub struct Condition {
+    pub fact: str
+    pub expected: bool
+}
+
+@derive(std.Json)
+pub struct Rule {
+    pub id: str
+    pub conditions: Vec<Condition>
+    pub conclusion: str
+    pub value: bool
+}
+
+@derive(std.Json)
+pub struct Input {
+    pub facts: Vec<Fact>
+    pub rules: Vec<Rule>
+}
+
+@derive(std.Json)
+pub struct RuleResult {
+    pub id: str
+    pub status: str
+    pub unknown_facts: Vec<str>
+    pub failed_facts: Vec<str>
+    pub conclusion: str
+    pub value: bool
+}
+
+@derive(std.Json)
+pub struct Report {
+    pub schema_version: u64
+    pub diagnostics: Vec<Diagnostic>
+    pub results: Vec<RuleResult>
+    pub conflicts: Vec<str>
+}

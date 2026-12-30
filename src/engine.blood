@@ -1,0 +1,64 @@
+namespace bloodreason
+
+pub fn evaluate(rule: Rule, facts: Vec<Fact>) -> RuleResult {
+    let unknown_facts: Vec<str> = []
+    let failed_facts: Vec<str> = []
+    for condition in rule.conditions {
+        let count: u64 = 0
+        let matched = false
+        for fact in facts {
+            if fact.id == condition.fact {
+                count += 1
+                matched = fact.value == condition.expected
+            }
+        }
+        if count != 1 || condition.fact.trim().is_empty() {
+            if !unknown_facts.contains(condition.fact) { unknown_facts.push(condition.fact.clone()) }
+        } else if !matched {
+            if !failed_facts.contains(condition.fact) { failed_facts.push(condition.fact.clone()) }
+        }
+    }
+    let status = if !failed_facts.is_empty() { "not_satisfied" } else if !unknown_facts.is_empty() { "unknown" } else { "satisfied" }
+    RuleResult { id: rule.id.clone(), status, unknown_facts, failed_facts, conclusion: rule.conclusion.clone(), value: rule.value }
+}
+pub fn analyze(input: Input) -> Report {
+    let diagnostics: Vec<Diagnostic> = []
+    let results: Vec<RuleResult> = []
+    let conflicts: Vec<str> = []
+    if input.facts.len() > 256 || input.rules.len() > 256 {
+        diagnostics.push(Diagnostic { code: "input_limit", subject: "input", detail: "At most 256 records per collection are supported" })
+        return Report { schema_version: 1, diagnostics, results, conflicts }
+    }
+    for i in 0..input.facts.len() {
+        let fact = input.facts[i]
+        if fact.id.trim().is_empty() {
+            diagnostics.push(Diagnostic { code: "empty_fact_id", subject: fact.id.clone(), detail: "Fact identifier required" })
+        }
+        for j in 0..i {
+            if fact.id == input.facts[j].id {
+                diagnostics.push(Diagnostic { code: "duplicate_fact", subject: fact.id.clone(), detail: "Duplicate facts are ambiguous" })
+            }
+        }
+    }
+    for rule in input.rules {
+        let count: u64 = 0
+        for other in input.rules {
+            if other.id == rule.id { count += 1 }
+        }
+        if count != 1 || rule.id.trim().is_empty() || rule.conclusion.trim().is_empty() {
+            diagnostics.push(Diagnostic { code: "invalid_rule", subject: rule.id.clone(), detail: "Unique non-empty rule ID and conclusion required" })
+        } else {
+            results.push(evaluate(rule, input.facts))
+        }
+    }
+    for i in 0..results.len() {
+        for j in 0..i {
+            let a = results[i]
+            let b = results[j]
+            if a.status == "satisfied" && b.status == "satisfied" && a.conclusion == b.conclusion && a.value != b.value && !conflicts.contains(a.conclusion) {
+                conflicts.push(a.conclusion.clone())
+            }
+        }
+    }
+    Report { schema_version: 1, diagnostics, results, conflicts }
+}

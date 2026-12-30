@@ -1,0 +1,33 @@
+namespace bloodreason
+
+priv fn rule(id: str, expected: bool, outcome: bool) -> Rule {
+    Rule { id: id.clone(), conditions: [Condition { fact: "verified", expected }], conclusion: "ready", value: outcome }
+}
+test "satisfied and unmet conditions" {
+    let facts: Vec<Fact> = [Fact { id: "verified", value: true }]
+    assert evaluate(rule("a", true, true), facts).status == "satisfied"
+    assert evaluate(rule("a", false, true), facts).status == "not_satisfied"
+}
+test "unknown is not false" {
+    let r = evaluate(rule("a", true, true), [])
+    assert r.status == "unknown"
+    assert r.unknown_facts.contains("verified")
+}
+test "contradictory conclusions remain explicit" {
+    let r = analyze(Input { facts: [Fact { id: "verified", value: true }], rules: [rule("a", true, true), rule("b", true, false)] })
+    assert r.conflicts.len() == 1
+    assert r.conflicts[0] == "ready"
+}
+test "duplicate facts cause unknown" {
+    let r = analyze(Input { facts: [Fact { id: "verified", value: true }, Fact { id: "verified", value: false }], rules: [rule("a", true, true)] })
+    assert r.results[0].status == "unknown"
+    assert r.diagnostics.len() == 1
+}
+test "duplicate rule cannot fire" {
+    let r = analyze(Input { facts: [], rules: [rule("a", true, true), rule("a", true, false)] })
+    assert r.results.is_empty()
+}
+test "empty conjunction is satisfied" {
+    let r = evaluate(Rule { id: "a", conditions: [], conclusion: "ready", value: true }, [])
+    assert r.status == "satisfied"
+}
