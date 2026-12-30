@@ -7,6 +7,7 @@ pub struct ToolArgs {
 }
 
 pub fn dispatch(tool: str, payload: str) -> str fails { std.json.Bad } {
+    if tool == "pro" { return run_pro(payload)? }
     if tool == "analyze" { return run_json(payload)? }
     if tool == "model" { return run_model(payload)? }
     run_advanced(payload)?
@@ -17,8 +18,9 @@ pub fn mcp_main() -> u8 needs { std.sys.Stdio } {
         let schema = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string","description":"JSON-encoded input; see the repository examples"}},"required":["payload"],"additionalProperties":false}"#)?
         let schema2 = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
         let schema3 = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
-        let catalog = mcp.Catalog.new(tools: [mcp.Tool.new("analyze", "Analyze the original structured domain input.", move schema), mcp.Tool.new("advanced", "Run the extended domain workflow.", move schema2), mcp.Tool.new("model", "Check finite state-model reachability under supplied facts.", move schema3)])?
-        let config = mcp.Session.Config.new("bloodreason", "0.2.0")
+        let schema_pro = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
+        let catalog = mcp.Catalog.new(tools: [mcp.Tool.new("analyze", "Analyze the original structured domain input.", move schema), mcp.Tool.new("advanced", "Run the extended domain workflow.", move schema2), mcp.Tool.new("pro", "Run the bounded production-workflow analysis.", move schema_pro), mcp.Tool.new("model", "Check finite state-model reachability under supplied facts.", move schema3)])?
+        let config = mcp.Session.Config.new("bloodreason", "0.3.0")
         config.max_message_bytes = 2097152
         let session = mcp.Session.new(config, move catalog)?
         let runner = mcp.stdio.Runner.new()

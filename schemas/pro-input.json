@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BloodReason pro input",
+  "description": "Structural example schema; engine performs domain validation and limits.",
+  "type": "object",
+  "properties": {
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "literals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fact",
+                "expected"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "literals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "fact": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fact",
+        "expected"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "variables",
+    "constraints",
+    "query"
+  ],
+  "additionalProperties": false
+}

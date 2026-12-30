@@ -1,0 +1,79 @@
+namespace bloodreason
+@derive(std.Json)
+pub struct Disjunction {
+    pub id: str
+    pub literals: Vec<Condition>
+}
+@derive(std.Json)
+pub struct ProInput {
+    pub variables: Vec<str>
+    pub constraints: Vec<Disjunction>
+    pub query: Condition
+}
+@derive(std.Json)
+pub struct ProReport {
+    pub schema_version: u64
+    pub status: str
+    pub model_count: u64
+    pub witness: Vec<Fact>
+    pub counterexample: Vec<Fact>
+    pub diagnostics: Vec<str>
+}
+pub fn pro(input: ProInput) -> ProReport {
+    let diagnostics: Vec<str> = []
+    let witness: Vec<Fact> = []
+    let counterexample: Vec<Fact> = []
+    let model_count: u64 = 0
+    if input.variables.is_empty() || input.variables.len() > 12 || input.constraints.len() > 128 || !input.variables.contains(input.query.fact) { diagnostics.push("invalid_or_oversized_model")
+        return ProReport { schema_version: 1, status: "invalid", model_count, witness, counterexample, diagnostics } }
+    for v in input.variables {
+        let count: u64 = 0
+        for other in input.variables { if v == other { count += 1 } }
+        if count != 1 || v.trim().is_empty() { diagnostics.push("invalid_variable") }
+    }
+    for c in input.constraints {
+        let count: u64 = 0
+        for other in input.constraints { if c.id == other.id { count += 1 } }
+        if count != 1 || c.id.trim().is_empty() || c.literals.len() > 24 { diagnostics.push("invalid_constraint") }
+        for l in c.literals { if !input.variables.contains(l.fact) { diagnostics.push("unknown_variable") } }
+    }
+    if !diagnostics.is_empty() { return ProReport { schema_version: 1, status: "invalid", model_count, witness, counterexample, diagnostics } }
+    let total: u64 = 1
+    for _v in input.variables { total *= 2 }
+    for mask in 0..total {
+        let facts: Vec<Fact> = []
+        let m = mask
+        for v in input.variables { facts.push(Fact { id: v.clone(), value: m % 2 == 1 })
+        m /= 2 }
+        let satisfies = for c in input.constraints {
+            let any = false
+            for l in c.literals {
+                for f in facts { if f.id == l.fact && f.value == l.expected { any = true } }
+            }
+            if !any { break false }
+        } else { true }
+        if satisfies {
+            model_count += 1
+            if witness.is_empty() { witness = facts.clone() }
+            for f in facts {
+                if f.id == input.query.fact && f.value != input.query.expected && counterexample.is_empty() { counterexample = facts.clone() }
+            }
+        }
+    }
+    let status = if model_count == 0 { "unsatisfiable" } else if counterexample.is_empty() { "entailed" } else { "not_entailed" }
+    ProReport { schema_version: 1, status, model_count, witness, counterexample, diagnostics }
+}
+pub fn run_pro(text: str) -> str fails { std.json.Bad } { std.json.encode(pro(std.json.decode<ProInput>(text)?)) }
+test "proof and counterexample" {
+    let yes = Condition { fact: "a", expected: true }
+    let r = pro(ProInput { variables: ["a","b"], constraints: [Disjunction { id: "must", literals: [yes.clone()] }], query: yes })
+    assert r.status == "entailed"
+    assert r.model_count == 2
+    let s = pro(ProInput { variables: ["a"], constraints: [], query: Condition { fact: "a", expected: true } })
+    assert s.status == "not_entailed"
+    assert s.counterexample.len() == 1
+}
+test "unsatisfiable is not a legal conclusion" {
+    let r = pro(ProInput { variables: ["a"], constraints: [Disjunction { id: "empty", literals: [] }], query: Condition { fact: "a", expected: true } })
+    assert r.status == "unsatisfiable"
+}

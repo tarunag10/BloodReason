@@ -9,3 +9,5 @@ console.log("Node SDK parity passed");
 assert.throws(()=>run(process.argv[2],{amount:Number.MAX_SAFE_INTEGER+1},"analyze"),RangeError);
 
 assert.deepEqual(run(process.argv[2],JSON.parse(readFileSync("examples/model.json","utf8")),"model"),JSON.parse(readFileSync("examples/model-expected.json","utf8")));
+
+assert.deepEqual(run(process.argv[2],JSON.parse(readFileSync("examples/pro.json","utf8")),"pro"),JSON.parse(readFileSync("examples/pro-expected.json","utf8")));

@@ -1,0 +1,34 @@
+{
+  "variables": [
+    "signed",
+    "approved"
+  ],
+  "constraints": [
+    {
+      "id": "signed-required",
+      "literals": [
+        {
+          "fact": "signed",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "condition",
+      "literals": [
+        {
+          "fact": "signed",
+          "expected": false
+        },
+        {
+          "fact": "approved",
+          "expected": true
+        }
+      ]
+    }
+  ],
+  "query": {
+    "fact": "approved",
+    "expected": true
+  }
+}

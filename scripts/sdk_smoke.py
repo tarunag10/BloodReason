@@ -8,3 +8,5 @@ for cmd,stem in [("analyze","input"),("advanced","advanced")]:
 print("Python SDK parity passed")
 
 assert run(sys.argv[1],json.loads(pathlib.Path("examples/model.json").read_text()),"model")==json.loads(pathlib.Path("examples/model-expected.json").read_text())
+
+assert run(sys.argv[1],json.loads(pathlib.Path("examples/pro.json").read_text()),"pro")==json.loads(pathlib.Path("examples/pro-expected.json").read_text())

@@ -23,3 +23,9 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - `package.lock`: release-pinned Blood library sources.
 
 No unrestricted natural-language reasoning, theorem proving or arbitrary recursive expressions; rule assertions are model inputs, not verified facts.
+
+## v0.3 architecture
+
+Bounded exhaustive Boolean constraint solving (CNF), satisfiability, entailment, exact model counts and explicit counterexamples. At most 12 variables / 128 clauses / 24 literals per clause. An inconsistent model reports unsatisfiable rather than vacuously proving a legal conclusion.
+
+Not unrestricted theorem proving, SMT, temporal or quantified logic, or natural-language interpretation. Results are true only in the supplied formal model.

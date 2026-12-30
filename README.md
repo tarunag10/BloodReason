@@ -4,6 +4,30 @@ Explicit three-valued deterministic decision evaluation.
 
 An independent experimental CodeCounsel engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
 
+
+## v0.3.0 workflow
+
+Bounded exhaustive Boolean constraint solving (CNF), satisfiability, entailment, exact model counts and explicit counterexamples. At most 12 variables / 128 clauses / 24 literals per clause. An inconsistent model reports unsatisfiable rather than vacuously proving a legal conclusion.
+
+```sh
+blood build -o bloodreason
+./bloodreason pro examples/pro.json
+python3 scripts/local_ui.py ./bloodreason
+```
+
+The browser UI binds only to 127.0.0.1, defaults to port 8765, and keeps the exact JSON text including 64-bit integers. It is intentionally a local review interface, not a hosted multi-tenant service. The native MCP server also exposes `pro`; existing `analyze` and `advanced` remain compatible.
+
+### WebAssembly (WASI)
+
+```sh
+blood build bloodreason.wasm.main --target wasm32-wasip1 -o bloodreason.wasm
+node --no-warnings scripts/wasi_run.mjs bloodreason.wasm < examples/pro.json
+```
+
+The stdio-only WASI entry executes the same pure `pro` logic; external file and network adapters remain native/local. Requires a matching wasm-ld and Node.js with WASI support. It is not a browser-native WebAssembly UI.
+
+**Limits:** Not unrestricted theorem proving, SMT, temporal or quantified logic, or natural-language interpretation. Results are true only in the supplied formal model.
+
 ## Implemented in v0.1.0
 - Conjunctive rule engine (satisfied/not satisfied/unknown)
 - Failed and unknown fact traces
@@ -14,7 +38,7 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 
 Explicit three-valued rules, conflict reporting, multiple scenario execution, checked integer arithmetic.
 
-The native MCP stdio transport exposes `analyze`, `advanced` and `model`. The model command checks finite-state reachability under supplied facts, emitting explicit forbidden-state witnesses or unknown transitions. Run `./bloodreason model examples/model.json`. This is a bounded explicit-state check, not general theorem proving.
+The native MCP stdio transport exposes `analyze`, `advanced`, `model` and `pro`. The model command checks finite-state reachability under supplied facts, emitting explicit forbidden-state witnesses or unknown transitions. Run `./bloodreason model examples/model.json`. This is a bounded explicit-state check, not general theorem proving.
 
 Supply rules, named scenarios with facts, and calculations with add/subtract/multiply/divide in integer units. Division truncates toward zero.
 
