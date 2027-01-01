@@ -2,7 +2,7 @@
 
 Explicit three-valued deterministic decision evaluation.
 
-An independent experimental CodeCounsel engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
+An independent experimental engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
 
 
 ## v0.3.0 workflow
